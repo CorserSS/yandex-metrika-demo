@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="ru" data-type="service" data-palette="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CORSER — Frontend & PAWN разработчик · Green</title>
+<meta name="description" content="CORSER — FRONTEND-разработчик CEF-интерфейсов для SAMP/CRMP-проектов и PAWN-разработчик серверных модов. React, TypeScript, Vite, Pawn.RakNet, MySQL.">
+<meta name="author" content="CORSER">
+<meta name="theme-color" content="#EDF5EC">
+<script>
+(() => {
+  const root = document.documentElement;
+  const systemTheme = matchMedia('(prefers-color-scheme: dark)');
+  const themeColor = document.querySelector('meta[name="theme-color"]');
+  const storageKey = 'corser-green-theme';
+  let preference = null;
+  let toggle;
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved === 'light' || saved === 'dark') preference = saved;
+  } catch {
+    // The theme still works when the browser blocks storage.
+  }
+
+  function applyTheme() {
+    const dark = (preference ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
+    root.dataset.theme = dark ? 'dark' : 'light';
+    themeColor.content = dark ? '#15231B' : '#EDF5EC';
+    toggle?.setAttribute('aria-pressed', String(dark));
+  }
+
+  applyTheme();
+  systemTheme.addEventListener('change', applyTheme);
+  document.addEventListener('DOMContentLoaded', () => {
+    toggle = document.querySelector('.theme-toggle');
+    applyTheme();
+    toggle.hidden = false;
+    toggle.addEventListener('click', () => {
+      root.setAttribute('data-theme-animated', '');
+      preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      try {
+        localStorage.setItem(storageKey, preference);
+      } catch {
+        // Keep the explicit choice for this visit.
+      }
+    });
+  }, { once: true });
+})();
+</script>
+<meta name="page-type" content="service">
+<meta name="site-kind" content="other">
+<meta property="og:type" content="profile">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="CORSER — Frontend & PAWN разработчик">
+<meta property="og:description" content="CEF-интерфейсы для SAMP/CRMP, PAWN-моды, интеграция с клиентом на C++.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%238BC39A'/><text x='32' y='44' font-family='monospace' font-size='36' font-weight='bold' fill='%23141413' text-anchor='middle'>C</text></svg>">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfilePage","name":"CORSER — Frontend & PAWN разработчик","inLanguage":"ru","mainEntity":{"@type":"Person","name":"CORSER","alternateName":"CorserSS","jobTitle":"Frontend и PAWN разработчик","description":"Разрабатываю CEF-интерфейсы для SAMP/CRMP-проектов и PAWN-моды, подключаю взаимодействие с клиентской частью на C++.","sameAs":["https://github.com/CorserSS"],"knowsAbout":["React","TypeScript","JavaScript","HTML","CSS","PAWN","MySQL","Vite","Webpack","Node.js","PHP","Python","Svelte","Git","CEF","C++"]}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..650&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #EDF5EC;
+  --surface: #FAF9F5;
+  --ink: #141413;
+  --muted: #5E5D59;
+  --line: #E8E6DC;
+  --accent: #D97757;
+  --on-accent: #141413;
+  --accent-hover: #C96442;
+  --accent-text: #9B422D;
+  --tint: #F0EEE6;
+  --night: #282520;
+  --night-text: #FAF9F5;
+  --night-muted: #CBC6B8;
+  --night-line: #514B43;
+  --edge: clamp(16px, 5vw, 80px);
+  --glass-rim: rgb(255 255 255 / 80%);
+  --glass-glint: rgb(255 255 255 / 42%);
+  --glass-shadow: rgb(46 33 25 / 13%);
+  --glass-fill: 86%;
+  --control-line: #756E65;
+  --nav-height: 84px;
+  --width: 1248px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --sans: "Golos Text", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #15231B;
+  --surface: #25211D;
+  --ink: #F2ECE4;
+  --muted: #C3B8AC;
+  --line: #453C35;
+  --accent: #E79071;
+  --accent-hover: #DB805F;
+  --accent-text: #F4A88B;
+  --tint: #302721;
+  --night: #13110F;
+  --night-text: #F2ECE4;
+  --night-muted: #C3B8AC;
+  --night-line: #403830;
+  --glass-rim: rgb(255 242 228 / 21%);
+  --glass-glint: rgb(255 242 228 / 6%);
+  --glass-shadow: rgb(0 0 0 / 35%);
+  --glass-fill: 89%;
+  --control-line: #A2998E;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 104px; }
+body { position: relative; isolation: isolate; margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.62 var(--sans); }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, figure { margin: 0; }
+img { display: block; }
+[hidden] { display: none !important; }
+img[data-src]:not(.is-loaded) { visibility: hidden; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.wrap {
+  width: min(var(--width), calc(100% - var(--edge) * 2));
+  margin-inline: auto;
+}
+.skip-link {
+  position: fixed;
+  z-index: 12;
+  inset: 8px auto auto 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  transform: translateY(-180%);
+}
+.skip-link:focus { transform: none; }
+.top {
+  position: fixed;
+  z-index: 10;
+  inset: 8px max(8px, calc((100% - 1320px) / 2)) auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 8px 24px var(--glass-shadow);
+}
+@supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) and (background: color-mix(in srgb, white, transparent)) {
+  .top {
+    background-color: color-mix(in srgb, var(--surface) var(--glass-fill), transparent);
+    background-image: linear-gradient(170deg, var(--glass-glint), transparent 72%);
+    border-color: var(--glass-rim);
+    box-shadow: inset 0 1px 0 var(--glass-rim), 0 8px 24px var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(1.28);
+    backdrop-filter: blur(20px) saturate(1.28);
+  }
+}
+.top-inner {
+  min-height: 72px;
+  padding-inline: clamp(8px, 2.4vw, 32px);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+}
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 650;
+}
+.brand i {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-style: normal;
+}
+.nav { display: flex; align-items: center; gap: 8px; }
+.pill {
+  display: grid;
+  place-items: center;
+  padding-inline: 12px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.pill:hover, .pill[aria-current] { background: var(--tint); color: var(--accent-text); }
+.btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.btn.primary { color: var(--on-accent); background: var(--accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.ghost { border-color: var(--line); }
+.btn.ghost:hover { background: var(--surface); }
+.top-actions { display: flex; align-items: center; gap: 8px; justify-self: end; }
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 50%;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+}
+.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle:hover, .theme-toggle[aria-pressed="true"] { background: var(--tint); }
+.theme-toggle .theme-moon,
+.theme-toggle[aria-pressed="true"] .theme-sun { display: none; }
+.theme-toggle[aria-pressed="true"] .theme-moon { display: block; }
+[data-theme-animated] .theme-toggle svg { animation: theme-icon 200ms var(--ease) both; }
+@keyframes theme-icon {
+  from { opacity: .35; transform: scale(.8) rotate(-14deg); }
+  to { opacity: 1; transform: scale(1) rotate(0); }
+}
+.btn, .pill, .theme-toggle, summary { transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease); }
+.btn:active, .theme-toggle:active { transform: scale(.98); }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 32px clamp(28px, 5vw, 80px);
+  min-height: 100svh;
+  padding-block: calc(var(--nav-height) + clamp(32px, 6vh, 88px)) clamp(40px, 7vh, 100px);
+}
+.hero[data-enter] { animation: enter 460ms var(--ease) both; }
+@keyframes enter {
+  from { opacity: .4; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.kicker { font: 500 .8125rem/1.5 var(--mono); color: var(--accent-text); margin-bottom: 16px; }
+h1, h2, h3 { text-wrap: balance; }
+h1 {
+  font-size: clamp(3.6rem, 8.35vw, 8.5rem);
+  line-height: .88;
+  font-weight: 650;
+  letter-spacing: -.075em;
+}
+.role-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 24px 0;
+}
+.role-tags .tag {
+  color: var(--accent-text);
+  font: 500 .72rem/1.6 var(--mono);
+}
+.lead { max-width: 48ch; color: var(--muted); }
+.lead + .lead { margin-top: 12px; }
+.lead strong { color: var(--ink); font-weight: 650; }
+.cta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+
+.profile {
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--night-text);
+  background: var(--night);
+}
+.profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px clamp(16px, 2vw, 28px);
+  font: 500 .75rem/1.4 var(--mono);
+}
+.profile-head b {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: inherit;
+}
+.profile-head b::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ADD9AC;
+}
+.profile-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(164px, 25vw, 340px);
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--accent);
+}
+.profile-mark {
+  color: var(--on-accent);
+  font-weight: 650;
+  font-size: clamp(9rem, 24vw, 23rem);
+  line-height: .88;
+  letter-spacing: -.09em;
+  padding-inline-end: .09em;
+  user-select: none;
+}
+.profile-art::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20%;
+  background: radial-gradient(ellipse at 42% 46%, rgb(255 240 213 / 50%), transparent 63%);
+  opacity: .65;
+  transform: translateX(-6%);
+  animation: portrait-light 850ms var(--ease);
+  transition: transform 440ms var(--ease), opacity 440ms var(--ease);
+}
+@keyframes portrait-light {
+  from { opacity: .18; transform: translateX(-16%); }
+  to { opacity: .65; transform: translateX(-6%); }
+}
+.avatar.is-loaded + .profile-mark { visibility: hidden; }
+@media (hover: hover) {
+  .profile-art:hover::before { transform: translateX(8%); opacity: .95; }
+}
+.avatar { position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; object-position: center 10%; }
+.stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.stats > div { display: grid; padding: 16px 16px 16px 24px; align-content: start; }
+.stats > div:first-child { padding-inline-start: 0; }
+.stats > div + div { border-inline-start: 1px solid var(--line); }
+.stats b {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  line-height: 1;
+  font-weight: 550;
+  letter-spacing: -.075em;
+  font-variant-numeric: tabular-nums;
+}
+.stats b span { color: var(--accent-text); }
+.stats small { margin-top: 8px; color: var(--muted); font-size: .875rem; }
+
+.capabilities { padding-block: clamp(60px, 9vw, 124px); background: var(--surface); }
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.38fr 1fr;
+  gap: clamp(24px, 4vw, 60px);
+}
+.about-grid .card { border-top: 2px solid var(--accent); padding-top: 20px; }
+.card h3 { font-weight: 600; font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.2; }
+.card p { margin-top: 12px; color: var(--muted); }
+.friends {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: center;
+  gap: 20px;
+  margin-top: clamp(40px, 7vw, 80px);
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+}
+.friends-title { font-weight: 600; }
+.friends-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.friend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.friend-pic { display: grid; place-items: center; min-width: 36px; min-height: 36px; }
+.friend-pic img { width: 28px; height: 28px; object-fit: contain; }
+.friend-pic[hidden] { display: none; }
+
+
+.section { padding-block: clamp(64px, 9vw, 132px); }
+.sec-head { margin-bottom: clamp(28px, 5vw, 60px); }
+.sec-head h2 {
+  font-size: clamp(2.6rem, 6vw, 6rem);
+  line-height: 1.02;
+  letter-spacing: -.075em;
+  font-weight: 550;
+}
+.sec-head small { display: block; margin-top: 12px; color: var(--muted); font: 400 .8rem/1.5 var(--mono); }
+#stack {
+  --ink: var(--night-text);
+  --muted: var(--night-muted);
+  --line: var(--night-line);
+  background: var(--night);
+  color: var(--ink);
+}
+.stack .card {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.35fr) minmax(0, 1.45fr);
+  align-items: start;
+  gap: 20px 28px;
+  padding-block: 28px;
+  border-top: 1px solid var(--line);
+}
+.stack .card:last-child { border-bottom: 1px solid var(--line); }
+.stack .card p { margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .tag {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: 400 .75rem/1.4 var(--mono);
+}
+.ic { flex: none; width: 15px; height: 15px; object-fit: contain; }
+#stack .ic[data-src$="/github.svg"], [data-theme="dark"] .ic[data-src$="/github.svg"] { background: var(--night-text); border-radius: 50%; }
+.ic, .friend-pic img { transition: transform 180ms var(--ease); }
+@media (hover: hover) {
+  .friend:hover .friend-pic img, .tag:hover .ic, .ticker span:hover .ic {
+    transform: translateY(-2px) scale(1.1);
+  }
+}
+
+.work-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px clamp(28px, 5vw, 80px); align-items: start; }
+#work .sec-head { position: sticky; top: 104px; margin: 0; }
+.job { --date-width: 132px; border-top: 1px solid var(--line); }
+.job:last-child { border-bottom: 1px solid var(--line); }
+.job summary {
+  display: grid;
+  grid-template-columns: var(--date-width) minmax(0, 1fr) 32px;
+  align-items: start;
+  gap: 8px 16px;
+  padding: 20px 0;
+  min-height: 64px;
+  cursor: pointer;
+  list-style: none;
+}
+.job summary::-webkit-details-marker { display: none; }
+.job summary:hover h3, .job[open] summary h3 { color: var(--accent-text); }
+.job time {
+  color: var(--muted);
+  padding-top: 4px;
+  font: 500 .72rem/1.4 var(--mono);
+}
+.job h3 { font-size: 1.125rem; line-height: 1.32; font-weight: 600; }
+.place { display: block; margin-top: 4px; color: var(--muted); font-size: .875rem; }
+.caret {
+  box-sizing: content-box;
+  width: 14px;
+  height: 14px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: transform 180ms var(--ease), background-color 180ms var(--ease);
+}
+.job[open] .caret { transform: rotate(90deg); color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+.job ul { margin: 0 20px 16px calc(var(--date-width) + 16px); padding: 0 0 0 20px; color: var(--muted); }
+.job li + li { margin-top: 8px; }
+.job li::marker { color: var(--accent-text); }
+.job .used { align-items: center; margin: 0 8px 24px calc(var(--date-width) + 16px); }
+.used-label { margin-inline-end: 4px; color: var(--muted); font: 400 .75rem/1.4 var(--mono); }
+
+#edu { background: var(--tint); }
+.edu-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px clamp(28px, 5vw, 80px); }
+#edu .sec-head h2 { font-size: clamp(2.5rem, 5.5vw, 5.5rem); }
+#edu .sec-head { margin: 0; }
+.edu .card { border-inline-start: 2px solid var(--accent); padding-inline-start: 24px; }
+.edu .date { display: block; color: var(--accent-text); margin-bottom: 12px; font: 500 .8rem/1.4 var(--mono); }
+.edu .card h3 { text-wrap: pretty; }
+.status .wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 72px;
+  padding-block: 8px;
+  font-size: .875rem;
+  color: var(--muted);
+}
+.status a { display: inline-flex; align-items: center; min-height: 44px; }
+.status a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+
+@media (max-width: 970px) {
+  .work-layout { grid-template-columns: 1fr; }
+  #work .sec-head { position: static; }
+  .about-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stack .card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); }
+  .stack .chips { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  html { --nav-height: 106px; scroll-padding-top: 132px; }
+  .top-inner { grid-template-columns: 1fr 1fr; gap: 0 12px; padding-block: 4px; }
+  .nav { grid-row: 2; grid-column: 1 / -1; gap: 2px; justify-content: space-between; }
+  .pill { padding-inline: 6px; font-size: .8125rem; }
+  .hero { grid-template-columns: 1fr; align-content: start; }
+  h1 { font-size: clamp(3.6rem, 16vw, 7.25rem); }
+  .profile-mark { font-size: clamp(10rem, 40vw, 19rem); }
+  .profile-art { min-height: clamp(176px, 46vw, 320px); }
+  .about-grid, .edu-layout { grid-template-columns: 1fr; }
+  .friends { grid-template-columns: 1fr; }
+  .stack .card { grid-template-columns: 1fr; gap: 12px; }
+  .stack .chips { grid-column: auto; }
+}
+@media (max-width: 480px) {
+  .cta { display: grid; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats > div:nth-child(3) { padding-inline-start: 0; border-inline-start: 0; }
+  .stats > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .friends-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .job summary { grid-template-columns: minmax(0, 1fr) 32px; }
+  .job time { grid-column: 1; }
+  .job summary > div { grid-column: 1; }
+  .job .caret { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+  .job ul { margin-inline: 0 8px; }
+  .job .used { margin-inline: 0; }
+}
+[data-theme-animated] :is(body, .top, .capabilities, #edu, #stack, .profile, .profile-art) {
+  transition: background-color 240ms var(--ease), color 240ms var(--ease), border-color 240ms var(--ease);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .top {
+    background: var(--surface);
+    border-color: var(--control-line);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Local textures sit behind the hero and resume, away from the controls. */
+body {
+  --pattern-ink: #A2715D;
+  --hero-ornament: url("reference/bg-joinery.png");
+}
+[data-theme="dark"] body { --pattern-ink: #D39579; }
+body::before,
+body::after,
+#work::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+body::before {
+  inset: 0 0 auto;
+  height: min(100svh, 72rem);
+  background: var(--pattern-ink);
+  mask: url("reference/pattern6.png") center top / cover no-repeat;
+  opacity: .42;
+}
+body::after {
+  inset: 0 0 auto;
+  height: min(94svh, 65rem);
+  background: var(--hero-ornament) center / cover no-repeat;
+  mask-image: radial-gradient(ellipse at 50% 38%, transparent 10%, black 67%);
+  opacity: .14;
+}
+[data-theme="dark"] body::after { opacity: .26; }
+#work { position: relative; isolation: isolate; }
+#work::before {
+  inset: 0 0 auto;
+  height: min(65svh, 35rem);
+  background: var(--pattern-ink);
+  mask: url("reference/background_pattern.png") center top / min(65vw, 42rem) repeat-x;
+  opacity: .32;
+}
+
+@media (min-width: 2560px) {
+  body { zoom: 1.1; }
+  .hero { min-height: calc(100svh / 1.1); }
+}
+
+.ticker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+  border-block: 1px solid var(--line);
+}
+.ticker-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 min(6%, 56px), #000 max(94%, calc(100% - 56px)), transparent);
+}
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 40s linear infinite;
+}
+.ticker-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-width: var(--width);
+  padding: 12px;
+  color: var(--muted);
+  font: 400 .75rem/1.5 var(--mono);
+}
+.ticker-group > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+@keyframes ticker-scroll { to { transform: translateX(-50%); } }
+.ticker:hover .ticker-track,
+.ticker[data-paused] .ticker-track { animation-play-state: paused; }
+.ticker-toggle {
+  display: grid;
+  flex: 0 0 44px;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ticker-toggle:hover { background: var(--tint); color: var(--ink); }
+.ticker-play-icon,
+.ticker[data-paused] .ticker-pause-icon { display: none; }
+.ticker[data-paused] .ticker-play-icon { display: initial; }
+@media (prefers-reduced-motion: reduce) {
+  .ticker-viewport { mask-image: none; }
+  .ticker-track { width: auto; }
+  .ticker-group { flex: 1; min-width: 0; flex-wrap: wrap; justify-content: flex-start; gap: 8px 16px; }
+  .ticker-group + .ticker-group, .ticker-toggle { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+:root[data-palette="green"] {
+  --paper: #EDF5EC;
+  --surface: #F6FAF3;
+  --ink: #16271C;
+  --muted: #42564A;
+  --line: #CFDFD1;
+  --accent: #8BC39A;
+  --accent-hover: #6DAE7C;
+  --accent-text: #285F40;
+  --tint: #E1EFDF;
+  --night: #22382B;
+  --night-text: #F1F8EF;
+  --night-muted: #C5DBCC;
+  --night-line: #496553;
+  --glass-glint: rgb(246 255 242 / 42%);
+  --glass-rim: rgb(255 255 255 / 82%);
+  --glass-shadow: rgb(26 59 37 / 15%);
+  --control-line: #5D7F68;
+  --green-canvas: radial-gradient(ellipse at 86% 6%, #D9EDCF, transparent 38rem),
+    radial-gradient(ellipse at 10% 42%, #E1EFE1, transparent 35rem);
+  --green-stage: linear-gradient(130deg, #C6E9B4, #8BC39A 58%, #A6CE91);
+}
+:root[data-palette="green"][data-theme="dark"] {
+  --paper: #15231B;
+  --surface: #1D3025;
+  --ink: #EDF7EE;
+  --muted: #B6D0BD;
+  --line: #395243;
+  --accent: #A9D7A4;
+  --accent-hover: #90C98A;
+  --accent-text: #ACDEB3;
+  --tint: #233B2D;
+  --night: #101D16;
+  --night-text: #EDF7EE;
+  --night-muted: #B6D0BD;
+  --night-line: #345040;
+  --glass-glint: rgb(231 255 236 / 6%);
+  --glass-rim: rgb(231 255 236 / 24%);
+  --glass-shadow: rgb(0 0 0 / 35%);
+  --control-line: #91AD99;
+  --green-canvas: radial-gradient(ellipse at 84% 6%, #263F2B, transparent 43rem),
+    radial-gradient(ellipse at 13% 44%, #20372A, transparent 44rem);
+  --green-stage: linear-gradient(130deg, #C1E8A8, #8FBC88 63%, #668F68);
+}
+[data-palette="green"] body {
+  --pattern-ink: var(--accent-text);
+  --hero-ornament: none;
+  background-image: var(--green-canvas);
+}
+[data-palette="green"] .profile-art { background-image: var(--green-stage); }
+.reading-progress {
+  position: fixed;
+  z-index: 11;
+  inset: 0 0 auto;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent), var(--accent-text));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.typing-line {
+  min-height: 2.6em;
+  margin-bottom: 4px;
+  color: var(--accent-text);
+  font-weight: 550;
+  line-height: 1.3;
+}
+.typing-text::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: .9em;
+  margin-inline-start: 3px;
+  background: currentColor;
+  animation: green-cursor 1s steps(1) infinite;
+}
+@keyframes green-cursor { 50% { opacity: 0; } }
+.backup-revealed { animation: green-rise 520ms var(--ease) both; }
+.job[open] li { animation: green-rise 340ms var(--ease) calc(var(--item-index, 0) * 26ms) both; }
+@keyframes green-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.avatar { animation: green-float 7s ease-in-out infinite; }
+@keyframes green-float {
+  50% { transform: translateY(-5px) scale(1.015); }
+}
+.profile-head b::before { animation: green-pulse 2.2s ease-out infinite; }
+@keyframes green-pulse {
+  from { box-shadow: 0 0 0 0 rgb(173 217 172 / 55%); }
+  to { box-shadow: 0 0 0 6px rgb(173 217 172 / 0%); }
+}
+@property --green-ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.profile-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(from var(--green-ring), transparent 5%, #E5FFD8 32%, transparent 47%, #5E966F 76%, transparent 96%);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: green-spin 12s linear infinite;
+}
+@keyframes green-spin { to { --green-ring: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .typing-line { display: none; }
+  .backup-revealed, .job[open] li, .avatar,
+  .typing-text::after, .profile-head b::before, .profile-art::after { animation: none; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">К содержанию</a>
+
+<header class="top">
+ <div class="top-inner">
+  <a class="brand" href="#top" aria-label="CORSER — наверх"><i>C</i>CORSER</a>
+  <nav class="nav" aria-label="Разделы портфолио">
+    <a class="pill" href="#about">О себе</a>
+    <a class="pill" href="#stack">Стек</a>
+    <a class="pill" href="#work">Опыт</a>
+    <a class="pill" href="#edu">Образование</a>
+  </nav>
+  <div class="top-actions">
+    <button class="theme-toggle" type="button" aria-label="Тёмная тема" aria-pressed="false" title="Переключить тему" hidden>
+      <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42m0-14.14-1.42 1.42m-11.3 11.3-1.42 1.42"/>
+      </svg>
+      <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.7 15.05A8.75 8.75 0 0 1 8.95 3.3 9 9 0 1 0 20.7 15.05Z"/>
+      </svg>
+    </button>
+    <a class="btn primary" href="https://github.com/CorserSS" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+ </div>
+</header>
+
+<div class="reading-progress" aria-hidden="true"></div>
+
+<main id="top">
+  <section class="hero wrap" id="about" data-enter>
+    <div>
+      <p class="kicker">PORTFOLIO / 2026</p>
+      <h1>CORSER</h1>
+      <div class="role-tags">
+        <span class="tag c">FRONTEND / BACKEND DEVELOPER</span>
+        <span class="tag v">PAWN DEVELOPER</span>
+        <span class="tag">CEF / SAMP · CRMP</span>
+      </div>
+      <p class="typing-line" aria-hidden="true" hidden><span class="typing-text"></span></p>
+      <p class="lead">
+        <strong>Frontend-разработчик</strong> CEF-интерфейсов для SAMP / CRMP-проектов и <strong>PAWN-разработчик</strong> серверных модов.
+        Подключаю интерфейс к клиентской части на C++, пишу игровую логику и работаю с MySQL.
+      </p>
+      <p class="lead">
+        В PAWN — с 2021 года, во frontend — с 2023-го. Умею применять нейросети в реальных задачах и ускоряю с их помощью разработку.
+      </p>
+      <div class="cta">
+        <a class="btn primary big" href="#work">Смотреть опыт →</a>
+        <a class="btn ghost big" href="https://github.com/CorserSS" target="_blank" rel="noopener">github.com/CorserSS</a>
+      </div>
+    </div>
+
+    <aside class="profile" aria-label="Профиль CORSER">
+      <div class="profile-head"><span>CORSER.EXE</span><b>ONLINE</b></div>
+      <div class="profile-art">
+        <img class="avatar" data-src="avatar-cutout.webp" alt="Аватар CORSER" width="1254" height="1254">
+        <span class="profile-mark" aria-hidden="true">C</span>
+      </div>
+    </aside>
+
+    <div class="stats">
+      <div><b>5<span>+</span></b><small>лет в PAWN</small></div>
+      <div><b>4<span>+</span></b><small>года во frontend</small></div>
+      <div><b>7</b><small>проектов SAMP / CRMP</small></div>
+      <div><b>4</b><small>AI-ассистента</small></div>
+    </div>
+  </section>
+
+  <div class="capabilities">
+   <div class="wrap">
+  <div class="about-grid">
+    <div class="card"><h3>// CEF-интерфейсы</h3><p>Разрабатываю интерфейсы для CRMP-проектов на React, TypeScript и Vite, Vue и Webpack. Делаю адаптивную вёрстку под PC и Mobile и подключаю взаимодействие с клиентской частью на C++ через Pawn.RakNet.</p></div>
+    <div class="card"><h3>// PAWN-моды</h3><p>Пишу серверные моды с нуля на open.mp для SAMP / CRMP-проектов: проектирую логику систем, оптимизирую код, исправляю баги, работаю с многоуровневыми запросами MySQL и подключаю CEF к игровому серверу. Работаю с плагинами игрового сервера: streamer, PawnRakNet, PawnCMD и foreach. Данные храню в MySQL, клиентскую часть подключаю через RakNet.</p></div>
+    <div class="card"><h3>// Нейросети</h3><p>Применяю AI в разработке: помогают с архитектурой, код-ревью, генерацией систем и отладкой. Использую Claude, Qwen, ChatGPT и DeepSeek — под разные задачи.</p></div>
+  </div>
+
+  <div class="friends">
+    <p class="friends-title">Мои ИИ-помощники</p>
+    <div class="friends-row">
+      <figure class="friend"><span class="friend-pic"><img loading="lazy" data-src="corser-icons/claude.svg" alt="" width="36" height="36"></span><figcaption>Claude</figcaption></figure>
+      <figure class="friend"><span class="friend-pic"><img loading="lazy" data-src="corser-icons/qwen.svg" alt="" width="36" height="36"></span><figcaption>Qwen</figcaption></figure>
+      <figure class="friend"><span class="friend-pic"><img loading="lazy" data-src="corser-icons/chatgpt.svg" alt="" width="36" height="36"></span><figcaption>ChatGPT</figcaption></figure>
+      <figure class="friend"><span class="friend-pic"><img loading="lazy" data-src="corser-icons/deepseek.svg" alt="" width="36" height="36"></span><figcaption>DeepSeek</figcaption></figure>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <div class="ticker-viewport" aria-hidden="true">
+      <div class="ticker-track">
+        <div class="ticker-group"><span>React</span><span>TypeScript</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>PAWN</span><span>MySQL</span><span>Vite</span><span>Webpack</span><span>Node.js</span><span>PHP</span><span>Python</span><span>Svelte</span><span>Git</span><span>CEF</span><span>C++</span></div>
+        <div class="ticker-group"><span>React</span><span>TypeScript</span><span>JavaScript</span><span>HTML</span><span>CSS</span><span>PAWN</span><span>MySQL</span><span>Vite</span><span>Webpack</span><span>Node.js</span><span>PHP</span><span>Python</span><span>Svelte</span><span>Git</span><span>CEF</span><span>C++</span></div>
+      </div>
+    </div>
+    <button class="ticker-toggle" type="button" aria-label="Пауза бегущей строки" title="Пауза бегущей строки" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path class="ticker-pause-icon" d="M9 5v14m6-14v14"/><path class="ticker-play-icon" d="m9 5 10 7-10 7z"/>
+      </svg>
+    </button>
+  </div>
+   </div>
+  </div>
+
+  <section id="stack" class="section">
+   <div class="wrap">
+    <div class="sec-head"><h2>Мой стек</h2><small>// чем пользуюсь в работе</small></div>
+    <div class="stack">
+      <div class="card">
+        <h3>Frontend / Backend / CEF</h3>
+        <p class="stack-note">Интерфейсы CEF и веб-приложения: вёрстка, компоненты, сборка и адаптив под PC / Mobile. Серверная часть, API и связка интерфейса с игровым клиентом на C++ через CEF.</p>
+        <div class="chips">
+          <span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">JavaScript</span>
+          <span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">Vite</span>
+          <span class="tag">Webpack</span><span class="tag">Svelte</span><span class="tag">Vue</span>
+          <span class="tag">Node.js</span><span class="tag">CEF</span><span class="tag">PHP</span>
+          <span class="tag">Python</span><span class="tag">MySQL</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>PAWN / сервер</h3>
+        <p class="stack-note">Серверные моды open.mp / SAMP / CRMP: игровая логика, системы, база данных и плагины PAWN-сервера. Писал сервеные плагины - компоненты, расширающие возможности</p>
+        <div class="chips">
+          <span class="tag">PAWN</span><span class="tag">MySQL</span><span class="tag">Pawn.RakNet</span>
+          <span class="tag">streamer</span><span class="tag">PawnCMD</span>
+          <span class="tag">foreach</span><span class="tag">open.mp</span>
+          <span class="tag">C++</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Инструменты</h3>
+        <p class="stack-note">Разработка, версионирование, сборка проектов и работа с репозиториями.</p>
+        <div class="chips">
+          <span class="tag">Git</span><span class="tag">GitHub</span><span class="tag">NPM</span>
+        </div>
+      </div>
+    </div>
+   </div>
+  </section>
+
+  <section id="work" class="section">
+   <div class="work-layout wrap">
+    <div class="sec-head"><h2>Опыт работы</h2><small>// с 2022 по настоящее время</small></div>
+    <div class="jobs">
+
+    <details class="job" open>
+      <summary>
+        <time>10.2026 — н.в.</time>
+        <div><h3>CEF-разработчик · SLAME CRMP</h3><span class="place">CRMP-проект</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Разрабатываю CEF-интерфейсы для CRMP-проекта SLAME CRMP с использованием React, TypeScript и Vite.</li>
+        <li>Делаю адаптивную вёрстку под PC и Mobile.</li>
+        <li>Подключаю взаимодействие интерфейса с клиентской частью, клиент написан на C++.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Vite</span><span class="tag">CEF</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>05.2026 — 08.2026</time>
+        <div><h3>PAWN-разработчик · ELITE RUSSIA</h3><span class="place">CRMP-проект · мод с нуля на open.mp</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Написал мод PAWN с нуля для CRMP-проекта ELITE RUSSIA на open.mp.</li>
+        <li>Разрабатывал полную логику систем игрового сервера.</li>
+        <li>Работал с многоуровневыми запросами базы данных MySQL.</li>
+        <li>Подключал взаимодействие с клиентской частью через Pawn.RakNet.</li>
+        <li>Использовал утилиты PAWN-сервера: foreach, PawnRakNet, PawnCMD и streamer.</li>
+        <li>Подключал и интегрировал CEF-интерфейсы в мод.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">PAWN</span><span class="tag">open.mp</span><span class="tag">MySQL</span><span class="tag">Pawn.RakNet</span><span class="tag">PawnCMD</span><span class="tag">foreach</span><span class="tag">streamer</span><span class="tag">CEF</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>04.2026</time>
+        <div><h3>CEF-разработчик · DARK RUSSIA</h3><span class="place">CRMP-проект</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Разработал CEF-интерфейс для CRMP-проекта DARK RUSSIA с использованием Vue и Webpack.</li>
+        <li>Подключал взаимодействие интерфейса с клиентской частью на C++.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">Vue</span><span class="tag">Webpack</span><span class="tag">CEF</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>06.2025 — 10.2025</time>
+        <div><h3>PAWN-разработчик · собственный проект</h3><span class="place">CRMP-проект · мод с нуля на open.mp</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Писал мод с полного нуля для своего CRMP-проекта на open.mp.</li>
+        <li>Проектировал системы, структуру базы данных MySQL и взаимосвязи между модулями.</li>
+        <li>Работал с утилитами PAWN-сервера: foreach, PawnRakNet, PawnCMD и streamer.</li>
+        <li>Проект остался незавершённым, но дал большой опыт архитектуры игрового мода.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">PAWN</span><span class="tag">open.mp</span><span class="tag">MySQL</span><span class="tag">PawnRakNet</span><span class="tag">PawnCMD</span><span class="tag">foreach</span><span class="tag">streamer</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>12.2024</time>
+        <div><h3>CEF-разработчик · PRIME RUSSIA</h3><span class="place">CRMP-проект</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Разрабатывал CEF-интерфейсы для CRMP-проекта PRIME RUSSIA с использованием Vue и Webpack.</li>
+        <li>Подключал взаимодействие с клиентской частью, клиент написан на C++.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">Vue</span><span class="tag">Webpack</span><span class="tag">CEF</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>2023 — 2026</time>
+        <div><h3>PAWN-разработчик · SAMP / CRMP проекты</h3><span class="place">различные проекты · серверные моды</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Разрабатывал и поддерживал серверные моды для множества SAMP / CRMP-проектов.</li>
+        <li>Оптимизировал код, исправлял баги и писал новые игровые системы.</li>
+        <li>Подключал CEF-интерфейсы с использованием RakNet и Pawn.RakNet.</li>
+        <li>Работал с базами данных MySQL: запросы, структура таблиц, хранение данных игроков.</li>
+        <li>Использовал плагины streamer, PawnRakNet, PawnCMD и foreach.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">PAWN</span><span class="tag">MySQL</span><span class="tag">PawnRakNet</span><span class="tag">streamer</span><span class="tag">PawnCMD</span><span class="tag">foreach</span><span class="tag">CEF</span></div>
+    </details>
+
+    <details class="job">
+      <summary>
+        <time>08.2022 — 01.2023</time>
+        <div><h3>Главный PAWN-разработчик · ELITE RUSSIA</h3><span class="place">CRMP-проект · серверный мод</span></div>
+        <svg class="caret" aria-hidden="true" width="14" height="14" viewBox="0 0 256 256" fill="currentColor"><path d="m184.49 136.49-80 80a12 12 0 0 1-17-17L159 128 87.51 56.49a12 12 0 1 1 17-17l80 80a12 12 0 0 1-.02 17Z"/></svg>
+      </summary>
+      <ul>
+        <li>Работал главным PAWN-разработчиком на CRMP-проекте ELITE RUSSIA.</li>
+        <li>Разрабатывал серверный мод, оптимизировал его и исправлял баги.</li>
+        <li>Писал новые системы и подключал CEF-интерфейсы с использованием RakNet.</li>
+        <li>Работал с базами данных MySQL.</li>
+        <li>Использовал плагины streamer, PawnRakNet, PawnCMD и foreach.</li>
+      </ul>
+      <div class="chips used"><span class="used-label">// стек</span><span class="tag">PAWN</span><span class="tag">MySQL</span><span class="tag">RakNet</span><span class="tag">streamer</span><span class="tag">PawnRakNet</span><span class="tag">PawnCMD</span><span class="tag">foreach</span></div>
+    </details>
+    </div>
+   </div>
+  </section>
+
+  <section id="edu" class="section">
+   <div class="edu-layout wrap">
+    <div class="sec-head"><h2>Образование</h2><small>// профессиональное</small></div>
+    <div class="edu">
+      <div class="card">
+        <span class="date">АНО ПОО Academy TOP</span>
+        <h3>Автономная некоммерческая организация профессиональная образовательная организация «Московский международный колледж цифровых технологий „Академия ТОП“»</h3>
+        <p>Направление: Разработка программного обеспечения (РПО).</p>
+      </div>
+    </div>
+   </div>
+  </section>
+</main>
+
+<footer class="status">
+ <div class="wrap">
+  <span class="dot"></span><span>© <span id="year">2026</span> CORSER</span>
+  <span>·</span><a href="https://github.com/CorserSS" target="_blank" rel="noopener">github.com/CorserSS</a>
+ </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const icons = {
+  'React': 'react.svg', 'TypeScript': 'typescript.svg', 'JavaScript': 'javascript.svg',
+  'HTML': 'html5.svg', 'CSS': 'css.svg', 'Vite': 'vite.svg', 'Webpack': 'webpack.svg',
+  'Svelte': 'svelte.svg', 'Vue': 'vuedotjs.svg',
+  'PAWN': 'pawn.svg', 'MySQL': 'mysql.svg', 'Pawn.RakNet': 'raknet.svg', 'PawnRakNet': 'raknet.svg',
+  'streamer': 'streamer.svg', 'PawnCMD': 'pawncmd.svg', 'foreach': 'foreach.svg',
+  'RakNet': 'raknet.svg', 'open.mp': 'openmp.svg',
+  'Node.js': 'nodedotjs.svg', 'CEF': 'cef.svg', 'PHP': 'php.svg', 'Python': 'python.svg',
+  'Git': 'git.svg', 'GitHub': 'github.svg', 'NPM': 'npm.svg', 'C++': 'cplusplus.svg'
+};
+
+document.querySelectorAll('.tag, .ticker span').forEach((label) => {
+  const icon = icons[label.textContent.trim()];
+  if (!icon) return;
+  const image = document.createElement('img');
+  image.className = 'ic';
+  image.alt = '';
+  image.width = 15;
+  image.height = 15;
+  image.dataset.src = 'corser-icons/' + icon;
+  image.loading = label.closest('.ticker') ? 'eager' : 'lazy';
+  label.prepend(image);
+});
+
+document.querySelectorAll('img[data-src]').forEach((image) => {
+  image.addEventListener('load', () => image.classList.add('is-loaded'), { once: true });
+  image.addEventListener('error', () => {
+    const holder = image.closest('.friend-pic') || image;
+    holder.hidden = true;
+  }, { once: true });
+  image.src = image.dataset.src;
+});
+
+const ticker = document.querySelector('.ticker');
+const tickerToggle = ticker.querySelector('.ticker-toggle');
+tickerToggle.hidden = false;
+tickerToggle.addEventListener('click', () => {
+  const paused = ticker.toggleAttribute('data-paused');
+  tickerToggle.setAttribute('aria-pressed', String(paused));
+  tickerToggle.title = paused ? 'Продолжить прокрутку' : 'Пауза бегущей строки';
+});
+
+const links = [...document.querySelectorAll('.nav a')];
+const sections = links.map((link) => document.querySelector(link.hash));
+const header = document.querySelector('.top');
+const lastSection = sections.at(-1);
+let pending = false;
+
+function updateNavigation() {
+  const line = header.getBoundingClientRect().bottom + 40;
+  const atEnd = window.scrollY > 0 &&
+    Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight;
+  const active = atEnd ? lastSection :
+    sections.findLast((section) => section.getBoundingClientRect().top <= line) || sections[0];
+
+  links.forEach((link) => {
+    if (link.hash === '#' + active.id) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  pending = false;
+}
+
+function scheduleNavigation() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(updateNavigation);
+}
+
+window.addEventListener('scroll', scheduleNavigation, { passive: true });
+window.addEventListener('resize', scheduleNavigation);
+document.querySelector('.jobs').addEventListener('toggle', scheduleNavigation, true);
+updateNavigation();
+
+const progress = document.querySelector('.reading-progress');
+let progressFrame = 0;
+function renderProgress() {
+  const { scrollTop, scrollHeight, clientHeight } = document.documentElement;
+  progress.style.transform = 'scaleX(' + Math.min(1, scrollTop / Math.max(1, scrollHeight - clientHeight)) + ')';
+  progressFrame = 0;
+}
+function scheduleProgress() {
+  if (!progressFrame) progressFrame = requestAnimationFrame(renderProgress);
+}
+addEventListener('scroll', scheduleProgress, { passive: true });
+addEventListener('resize', scheduleProgress);
+document.querySelector('.jobs').addEventListener('toggle', scheduleProgress, true);
+renderProgress();
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const typing = document.querySelector('.typing-line');
+const typedText = typing.querySelector('.typing-text');
+const phrases = [
+  "Пишу SAMP моды на PAWN",
+  "Верстаю CEF интерфейсы (React + TypeScript, Vue)",
+  "Верстаю сайты",
+  "Разрабатываю простой дизайн FIGMA"
+];
+let phraseIndex = 0;
+let length = phrases[0].length;
+let erasing = true;
+let typingTimer;
+
+function typeNext() {
+  length += erasing ? -1 : 1;
+  typedText.textContent = phrases[phraseIndex].slice(0, length);
+  let delay = erasing ? 32 : 58;
+  if (erasing && length === 0) {
+    phraseIndex = (phraseIndex + 1) % phrases.length;
+    erasing = false;
+    delay = 240;
+  } else if (!erasing && length === phrases[phraseIndex].length) {
+    erasing = true;
+    delay = 1900;
+  }
+  typingTimer = setTimeout(typeNext, delay);
+}
+function updateTyping() {
+  clearTimeout(typingTimer);
+  typing.hidden = motion.matches;
+  typedText.textContent = phrases[phraseIndex].slice(0, length);
+  if (!motion.matches) typingTimer = setTimeout(typeNext, 1900);
+}
+motion.addEventListener('change', updateTyping);
+updateTyping();
+
+const reveal = new IntersectionObserver(entries => {
+  entries.forEach(({target, isIntersecting}) => {
+    if (!isIntersecting) return;
+    target.classList.add('backup-revealed');
+    reveal.unobserve(target);
+  });
+}, { rootMargin: '0px 0px -4% 0px' });
+document.querySelectorAll('.about-grid .card, .friends, .sec-head, .stack .card, .job, .edu .card').forEach(target => reveal.observe(target));
+document.querySelectorAll('.job ul').forEach(list => {
+  [...list.children].forEach((item, index) => item.style.setProperty('--item-index', index));
+});
+</script>
+</body>
+</html>
